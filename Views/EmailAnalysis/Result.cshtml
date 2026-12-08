@@ -1,0 +1,280 @@
+﻿@model EmailPhishingDetection.ViewModels.DetectionResultViewModel
+@using EmailPhishingDetection.Models
+
+@{
+    ViewData["Title"] = "Detection Result";
+
+    var riskColor = Model.RiskLevel switch
+    {
+        RiskLevel.HighRisk => "danger",
+        RiskLevel.Suspicious => "warning",
+        RiskLevel.Safe => "success",
+        _ => "secondary"
+    };
+
+    var riskIcon = Model.RiskLevel switch
+    {
+        RiskLevel.HighRisk => "HIGH RISK",
+        RiskLevel.Suspicious => "SUSPICIOUS",
+        RiskLevel.Safe => "SAFE",
+        _ => "UNKNOWN"
+    };
+}
+
+<div class="container py-4">
+
+    <div class="text-center mb-4">
+
+        <h1 class="fw-bold">Email Analysis Result</h1>
+
+        <p class="text-muted">
+            Phishing detection analysis completed successfully.
+        </p>
+
+    </div>
+
+    <!-- Risk Score Card -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body text-center p-4">
+
+            <h5 class="text-muted">Email Risk Score</h5>
+
+            <h1 class="display-2 fw-bold text-@riskColor">
+                @Model.RiskScore
+                <span class="fs-4">/100</span>
+            </h1>
+
+            <span class="badge bg-@riskColor fs-5 px-4 py-2">
+                @riskIcon
+            </span>
+
+            <div class="progress mt-4"
+                 style="height: 22px;">
+
+                <div class="progress-bar bg-@riskColor"
+                     role="progressbar"
+                     style="width: @(Model.RiskScore)%;"
+                     aria-valuenow="@Model.RiskScore"
+                     aria-valuemin="0"
+                     aria-valuemax="100">
+
+                    @Model.RiskScore / 100
+
+                </div>
+
+            </div>
+
+            <div class="d-flex justify-content-between mt-2 small">
+
+                <span class="text-success">Safe: 0–29</span>
+
+                <span class="text-warning">Suspicious: 30–69</span>
+
+                <span class="text-danger">High Risk: 70–100</span>
+
+            </div>
+
+            <p class="text-muted small mt-3 mb-0">
+                This is a heuristic risk score, not a statistical
+                probability of phishing.
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Detection Explanation -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-@riskColor text-white">
+
+            <h5 class="mb-0">Detection Explanation</h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <p class="mb-0">@Model.Explanation</p>
+
+        </div>
+
+    </div>
+
+    <!-- Detection Indicators -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-dark text-white">
+
+            <h5 class="mb-0">
+                Detected Indicators (@Model.Indicators.Count)
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            @if (Model.Indicators.Count == 0)
+            {
+                <div class="alert alert-success mb-0">
+
+                    No suspicious indicators were detected by
+                    the current detection rules.
+
+                    This does not guarantee email safety.
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Indicator</th>
+                                <th>Description</th>
+                                <th>Risk Points</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var indicator in Model.Indicators)
+                            {
+                                <tr>
+
+                                    <td class="fw-semibold">
+                                        @indicator.Title
+                                    </td>
+
+                                    <td>
+                                        @indicator.Description
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-danger">
+                                            +@indicator.Weight
+                                        </span>
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Safety Recommendations -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-primary text-white">
+
+            <h5 class="mb-0">Recommended Safety Precautions</h5>
+
+        </div>
+
+        <div class="card-body">
+
+            <p>@Model.SafetyAdvice</p>
+
+            <ul class="mb-0">
+
+                <li>Never share passwords or OTPs through email.</li>
+
+                <li>Verify unexpected requests independently.</li>
+
+                <li>Avoid opening suspicious links.</li>
+
+                <li>Do not download unexpected attachments.</li>
+
+                <li>Report suspected phishing emails.</li>
+
+            </ul>
+
+        </div>
+
+    </div>
+
+    <!-- Analysis Information -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-body">
+
+            <h5 class="fw-bold">Analysis Information</h5>
+
+            <p class="mb-1">
+
+                <strong>Analysis ID:</strong>
+                #@Model.AnalysisId
+
+            </p>
+
+            <p class="mb-1">
+
+                <strong>Analysis Date (UTC):</strong>
+                @Model.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+
+            </p>
+
+            <p class="mb-0">
+
+                <strong>Detection Method:</strong>
+                Rule-Based Phishing Detection
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Disclaimer -->
+
+    <div class="alert alert-warning">
+
+        <strong>Disclaimer:</strong>
+
+        PhishGuard is an email security awareness tool.
+        It cannot guarantee detection of every phishing email.
+        Always verify suspicious communications independently.
+
+    </div>
+
+    <!-- Navigation Buttons -->
+
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+
+        <a asp-controller="EmailAnalysis"
+           asp-action="Index"
+           class="btn btn-primary btn-lg">
+
+            Analyze Another Email
+
+        </a>
+
+        <a asp-controller="Home"
+           asp-action="Index"
+           class="btn btn-outline-secondary btn-lg">
+
+            Back to Home
+
+        </a>
+
+    </div>
+
+</div>

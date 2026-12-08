@@ -1,0 +1,182 @@
+﻿@model IEnumerable<EmailPhishingDetection.Models.EmailAnalysis>
+@using EmailPhishingDetection.Models
+
+@{
+    ViewData["Title"] = "Analysis History";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex flex-wrap justify-content-between
+        align-items-center gap-3 mb-4">
+
+        <div>
+            <h1 class="fw-bold">Analysis History</h1>
+
+            <p class="text-muted mb-0">
+                View your previous email phishing analyses.
+            </p>
+        </div>
+
+        <a asp-controller="EmailAnalysis"
+           asp-action="Index"
+           class="btn btn-primary">
+
+            Analyze New Email
+
+        </a>
+
+    </div>
+
+    <div class="card shadow-sm border-0">
+
+        <div class="card-header bg-dark text-white p-3">
+
+            <h5 class="mb-0">
+                Previous Analyses (@Model.Count())
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+
+                    <h4>No analysis history found</h4>
+
+                    <p class="text-muted">
+                        You have not analyzed any emails yet.
+                    </p>
+
+                    <a asp-controller="EmailAnalysis"
+                       asp-action="Index"
+                       class="btn btn-primary">
+
+                        Analyze Your First Email
+
+                    </a>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Analysis ID</th>
+                                <th>Analysis Date (UTC)</th>
+                                <th>Risk Score</th>
+                                <th>Classification</th>
+                                <th>Action</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model)
+                            {
+                                var riskColor = item.RiskLevel switch
+                                {
+                                    RiskLevel.Safe => "success",
+                                    RiskLevel.Suspicious => "warning",
+                                    RiskLevel.HighRisk => "danger",
+                                    _ => "secondary"
+                                };
+
+                                var classification = item.RiskLevel switch
+                                {
+                                    RiskLevel.Safe => "Safe",
+                                    RiskLevel.Suspicious => "Suspicious",
+                                    RiskLevel.HighRisk => "High Risk",
+                                    _ => "Unknown"
+                                };
+
+                                <tr>
+
+                                    <td class="fw-semibold">
+                                        #@item.Id
+                                    </td>
+
+                                    <td>
+                                        @item.CreatedAt.ToString(
+                                            "dd MMM yyyy, hh:mm tt")
+                                    </td>
+
+                                    <td style="min-width: 130px;">
+
+                                        <span class="fw-bold text-@riskColor">
+                                            @item.RiskScore / 100
+                                        </span>
+
+                                        <div class="progress mt-2"
+                                             style="height: 8px;">
+
+                                            <div class="progress-bar bg-@riskColor"
+                                                 role="progressbar"
+                                                 style="width: @(item.RiskScore)%;"
+                                                 aria-valuenow="@item.RiskScore"
+                                                 aria-valuemin="0"
+                                                 aria-valuemax="100">
+                                            </div>
+
+                                        </div>
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="badge bg-@riskColor
+                                            @(item.RiskLevel == RiskLevel.Suspicious ? "text-dark" : "text-white")">
+
+                                            @classification
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <a asp-controller="EmailAnalysis"
+                                           asp-action="Result"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-outline-primary btn-sm">
+
+                                            View Details
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <div class="alert alert-info mt-4">
+
+        <strong>Privacy Notice:</strong>
+
+        Your analysis history contains detection results
+        and risk classifications. Original email bodies,
+        subjects and sender addresses are not stored
+        as analysis records.
+
+    </div>
+
+</div>

@@ -1,0 +1,433 @@
+﻿@model EmailPhishingDetection.ViewModels.DashboardViewModel
+@using EmailPhishingDetection.Models
+@using System.Globalization
+
+@{
+    ViewData["Title"] = "Dashboard";
+
+    var safePercent = Model.SafePercentage
+        .ToString(CultureInfo.InvariantCulture);
+
+    var suspiciousEnd = (Model.SafePercentage +
+        Model.SuspiciousPercentage)
+        .ToString(CultureInfo.InvariantCulture);
+
+    var averageScore = Model.AverageRiskScore
+        .ToString(CultureInfo.InvariantCulture);
+
+    var chartBackground = Model.TotalAnalyses == 0
+        ? "#e9ecef"
+        : $"conic-gradient(#198754 0% {safePercent}%, " +
+          $"#ffc107 {safePercent}% {suspiciousEnd}%, " +
+          $"#dc3545 {suspiciousEnd}% 100%)";
+}
+
+<div class="container py-4">
+
+    <!-- Dashboard Heading -->
+
+    <div class="d-flex flex-wrap justify-content-between
+        align-items-center gap-3 mb-4">
+
+        <div>
+            <h1 class="fw-bold">Security Dashboard</h1>
+
+            <p class="text-muted mb-0">
+                Monitor your email phishing detection statistics.
+            </p>
+        </div>
+
+        <a asp-controller="EmailAnalysis"
+           asp-action="Index"
+           class="btn btn-primary">
+
+            + Analyze New Email
+
+        </a>
+
+    </div>
+
+    <!-- Statistics Cards -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-sm-6 col-lg-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">Total Analyses</h6>
+
+                    <h1 class="fw-bold text-primary">
+                        @Model.TotalAnalyses
+                    </h1>
+
+                    <p class="small text-muted mb-0">
+                        All analyzed emails
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">Safe Emails</h6>
+
+                    <h1 class="fw-bold text-success">
+                        @Model.SafeCount
+                    </h1>
+
+                    <p class="small text-muted mb-0">
+                        @Model.SafePercentage.ToString("F2")%
+                        of total analyses
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">Suspicious Emails</h6>
+
+                    <h1 class="fw-bold text-warning">
+                        @Model.SuspiciousCount
+                    </h1>
+
+                    <p class="small text-muted mb-0">
+                        @Model.SuspiciousPercentage.ToString("F2")%
+                        of total analyses
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-sm-6 col-lg-3">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-body">
+
+                    <h6 class="text-muted">High Risk Emails</h6>
+
+                    <h1 class="fw-bold text-danger">
+                        @Model.HighRiskCount
+                    </h1>
+
+                    <p class="small text-muted mb-0">
+                        @Model.HighRiskPercentage.ToString("F2")%
+                        of total analyses
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Detection Statistics -->
+
+    <div class="row g-4 mb-4">
+
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-header bg-dark text-white">
+
+                    <h5 class="mb-0">Risk Distribution</h5>
+
+                </div>
+
+                <div class="card-body">
+
+                    <div class="d-flex flex-wrap
+                        justify-content-center
+                        align-items-center gap-4">
+
+                        <!-- Doughnut Chart -->
+
+                        <div class="rounded-circle d-flex
+                            justify-content-center
+                            align-items-center"
+                             style="width:200px;
+                            height:200px;
+                            background:@chartBackground;">
+
+                            <div class="bg-white rounded-circle
+                                d-flex flex-column
+                                justify-content-center
+                                align-items-center"
+                                 style="width:145px;
+                                height:145px;">
+
+                                <h2 class="fw-bold mb-0">
+                                    @Model.TotalAnalyses
+                                </h2>
+
+                                <span class="text-muted small">
+                                    Total Emails
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                        <!-- Chart Legend -->
+
+                        <div>
+
+                            <p class="mb-3">
+                                <span class="badge bg-success">
+                                    Safe
+                                </span>
+
+                                @Model.SafeCount
+                                (@Model.SafePercentage.ToString("F2")%)
+                            </p>
+
+                            <p class="mb-3">
+                                <span class="badge bg-warning text-dark">
+                                    Suspicious
+                                </span>
+
+                                @Model.SuspiciousCount
+                                (@Model.SuspiciousPercentage.ToString("F2")%)
+                            </p>
+
+                            <p class="mb-0">
+                                <span class="badge bg-danger">
+                                    High Risk
+                                </span>
+
+                                @Model.HighRiskCount
+                                (@Model.HighRiskPercentage.ToString("F2")%)
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Average Risk Score -->
+
+        <div class="col-lg-6">
+
+            <div class="card shadow-sm border-0 h-100">
+
+                <div class="card-header bg-dark text-white">
+
+                    <h5 class="mb-0">Average Risk Score</h5>
+
+                </div>
+
+                <div class="card-body text-center p-4">
+
+                    <h1 class="display-4 fw-bold text-primary">
+
+                        @Model.AverageRiskScore.ToString("F2")
+
+                        <span class="fs-5">/100</span>
+
+                    </h1>
+
+                    <div class="progress mt-4"
+                         style="height:20px;">
+
+                        <div class="progress-bar bg-primary"
+                             role="progressbar"
+                             style="width: @(averageScore)%;"
+                             aria-valuenow="@averageScore"
+                             aria-valuemin="0"
+                             aria-valuemax="100">
+                        </div>
+
+                    </div>
+
+                    <p class="text-muted mt-3 mb-0">
+                        Average heuristic risk score across
+                        all your analyzed emails.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Recent Analyses -->
+
+    <div class="card shadow-sm border-0 mb-4">
+
+        <div class="card-header bg-dark text-white
+            d-flex justify-content-between
+            align-items-center">
+
+            <h5 class="mb-0">Recent Analyses</h5>
+
+            <a asp-controller="AnalysisHistory"
+               asp-action="Index"
+               class="btn btn-outline-light btn-sm">
+
+                View All History
+
+            </a>
+
+        </div>
+
+        <div class="card-body">
+
+            @if (!Model.RecentAnalyses.Any())
+            {
+                <div class="text-center py-4">
+
+                    <h5>No analyses available</h5>
+
+                    <p class="text-muted">
+                        Analyze your first email to view statistics.
+                    </p>
+
+                    <a asp-controller="EmailAnalysis"
+                       asp-action="Index"
+                       class="btn btn-primary">
+
+                        Analyze Email
+
+                    </a>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+
+                            <tr>
+                                <th>Analysis ID</th>
+                                <th>Date (UTC)</th>
+                                <th>Risk Score</th>
+                                <th>Classification</th>
+                                <th>Action</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var item in Model.RecentAnalyses)
+                            {
+                                var riskColor = item.RiskLevel switch
+                                {
+                                    RiskLevel.Safe => "success",
+                                    RiskLevel.Suspicious => "warning",
+                                    RiskLevel.HighRisk => "danger",
+                                    _ => "secondary"
+                                };
+
+                                var classification = item.RiskLevel switch
+                                {
+                                    RiskLevel.Safe => "Safe",
+                                    RiskLevel.Suspicious => "Suspicious",
+                                    RiskLevel.HighRisk => "High Risk",
+                                    _ => "Unknown"
+                                };
+
+                                <tr>
+
+                                    <td>#@item.Id</td>
+
+                                    <td>
+                                        @item.CreatedAt.ToString(
+                                            "dd MMM yyyy, hh:mm tt")
+                                    </td>
+
+                                    <td class="fw-bold text-@riskColor">
+
+                                        @item.RiskScore / 100
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="badge bg-@riskColor
+                                            @(item.RiskLevel == RiskLevel.Suspicious
+    ? "text-dark" : "text-white")">
+
+                                            @classification
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        <a asp-controller="EmailAnalysis"
+                                           asp-action="Result"
+                                           asp-route-id="@item.Id"
+                                           class="btn btn-outline-primary btn-sm">
+
+                                            View Details
+
+                                        </a>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+    </div>
+
+    <!-- Security Awareness -->
+
+    <div class="alert alert-info">
+
+        <h5 class="fw-bold">Security Reminder</h5>
+
+        <p class="mb-0">
+            Always verify unexpected emails independently.
+            Never share passwords or OTPs, and avoid opening
+            suspicious links or attachments. A low risk score
+            does not guarantee email safety.
+        </p>
+
+    </div>
+
+</div>
